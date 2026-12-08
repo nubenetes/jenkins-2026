@@ -1585,8 +1585,8 @@ Below are the direct links and full descriptions, organized by original audio la
 > #Backstage #Jenkins #GitOps #ArgoCD #Kubernetes #GKE #OpenShift #PlatformEngineering #DevOps #GoldenPaths
 
 ##### 7. Podcast: Observabilidad en Entornos Air Gapped: 12 Plataformas
-- 🔗 **Enlace**: [https://www.youtube.com/watch?v=xyBbVX3wbqM](https://www.youtube.com/watch?v=xyBbVX3wbqM)
-- 🛠️ **Studio Edit**: [https://studio.youtube.com/video/xyBbVX3wbqM/edit](https://studio.youtube.com/video/xyBbVX3wbqM/edit)
+- 🔗 **Enlace**: [https://www.youtube.com/watch?v=gh4qMfbD5lM](https://www.youtube.com/watch?v=gh4qMfbD5lM)
+- 🛠️ **Studio Edit**: [https://studio.youtube.com/video/gh4qMfbD5lM/edit](https://studio.youtube.com/video/gh4qMfbD5lM/edit)
 - ⏱️ **Duración**: 17:17
 - 📝 **Descripción completa**:
 > 🎙️ Podcast de Arquitectura: Observabilidad en Entornos Air Gapped y Comparativa de 12 Plataformas
@@ -1620,7 +1620,7 @@ Below are the direct links and full descriptions, organized by original audio la
 <br/>
 
 ##### 1. The 2026 GKE Golden Path Blueprint
-- 🔗 **Link**: [https://www.youtube.com/watch?v=YI-8qbPeXaA](https://www.youtube.com/watch?v=YI-8qbPeXaA)
+- 🔗 **Link**: [https://www.youtube.com/watch?v=zEPjw_pf2yw](https://www.youtube.com/watch?v=zEPjw_pf2yw)
 - ⏱️ **Duration**: 46:06
 - 📝 **Full Description**:
 > 🎧 Podcast: The 2026 GKE Golden Path Blueprint – Autonomous Deployments & IDPs
@@ -1640,7 +1640,7 @@ Below are the direct links and full descriptions, organized by original audio la
 > #Backstage #Jenkins #GitOps #ArgoCD #Kubernetes #GKE #OpenShift #PlatformEngineering #DevOps #GoldenPaths
 
 ##### 2. Backstage IDP Curing Software Complexity with Golden Paths
-- 🔗 **Link**: [https://www.youtube.com/watch?v=wgIoL3Z_uJo](https://www.youtube.com/watch?v=wgIoL3Z_uJo)
+- 🔗 **Link**: [https://www.youtube.com/watch?v=kK_bHjEjlxs](https://www.youtube.com/watch?v=kK_bHjEjlxs)
 - ⏱️ **Duration**: 55:47
 - 📝 **Full Description**:
 > 🎧 Podcast: Curing Software Complexity with Golden Paths & Backstage IDP
@@ -1863,8 +1863,8 @@ Below are the direct links and full descriptions, organized by original audio la
 > #Observability #FinOps #TCO #OpenShift #Kubernetes #Dynatrace #Grafana #Instana #Elasticsearch #SRE #PlatformEngineering #CloudArchitecture
 
 ##### 12. Podcast: Air Gapped Observability: 12 Platforms Comparison & TCO
-- 🔗 **Link**: [https://www.youtube.com/watch?v=b8RVbo6ecUg](https://www.youtube.com/watch?v=b8RVbo6ecUg)
-- 🛠️ **Studio Edit**: [https://studio.youtube.com/video/b8RVbo6ecUg/edit](https://studio.youtube.com/video/b8RVbo6ecUg/edit)
+- 🔗 **Link**: [https://www.youtube.com/watch?v=NNuMbav6Jgo](https://www.youtube.com/watch?v=NNuMbav6Jgo)
+- 🛠️ **Studio Edit**: [https://studio.youtube.com/video/NNuMbav6Jgo/edit](https://studio.youtube.com/video/NNuMbav6Jgo/edit)
 - ⏱️ **Duration**: 55:23
 - 📝 **Full Description**:
 > 🎙️ Podcast: Air Gapped Observability: 12 Platforms Comparison & 3-Year TCO Analysis
