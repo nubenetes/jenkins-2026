@@ -1547,7 +1547,7 @@ Below are the direct links and full descriptions, organized by original audio la
 > #Backstage #Jenkins #GitOps #ArgoCD #Kubernetes #GKE #OpenShift #PlatformEngineering #DevOps #GoldenPaths
 
 ##### 5. Despliegues en GKE sin intervención humana
-- 🔗 **Enlace**: [https://www.youtube.com/watch?v=oM3wSq-ECCc](https://www.youtube.com/watch?v=oM3wSq-ECCc)
+- 🔗 **Enlace**: [https://www.youtube.com/watch?v=gsjv4TNxOM4](https://www.youtube.com/watch?v=gsjv4TNxOM4)
 - ⏱️ **Duración**: 17:47
 - 📝 **Descripción completa**:
 > 🎙️ Despliegues en GKE sin Intervención Humana: La Realidad del Zero-Touch Continuous Delivery
@@ -1566,7 +1566,7 @@ Below are the direct links and full descriptions, organized by original audio la
 > #Backstage #Jenkins #GitOps #ArgoCD #Kubernetes #GKE #OpenShift #PlatformEngineering #DevOps #GoldenPaths
 
 ##### 6. Backstage y la paradoja de la velocidad
-- 🔗 **Enlace**: [https://www.youtube.com/watch?v=vE5ydYcx9-c](https://www.youtube.com/watch?v=vE5ydYcx9-c)
+- 🔗 **Enlace**: [https://www.youtube.com/watch?v=NdCANtajHOw](https://www.youtube.com/watch?v=NdCANtajHOw)
 - ⏱️ **Duración**: 21:41
 - 📝 **Descripción completa**:
 > 🎙️ Backstage y la Paradoja de la Velocidad: Por qué más herramientas ralentizan a los equipos
