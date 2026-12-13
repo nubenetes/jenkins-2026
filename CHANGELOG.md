@@ -19,6 +19,23 @@ All notable changes to **jenkins-2026** are documented here, following
 
 ## [Unreleased]
 
+_Nothing yet — add entries here as PRs merge._
+
+## [v1.8.0] - 2026-12-13
+
+_Upgrade Argo CD to stable 3.6.x (v3.6.6 / chart 10.20.9), Argo Workflows to v4.1.7 (minimal CRDs), Argo Events, Tekton suite, and GitHub Actions ARC 0.15.1._
+
+> [!WARNING]
+> **Live GCP Deployment Status — Statically Validated Only (Not Yet Live-Tested on GKE)**  
+> The version upgrades in **v1.8.0** ([#717](https://github.com/nubenetes/jenkins-2026/pull/717)) were verified locally via `helm show chart`, `helm template` (Argo CD `10.20.9`, ARC `0.15.1`, app-of-apps), `kubectl kustomize` across all 10 vendored kustomization roots, CRD byte-size checks (`workflows.argoproj.io` `2.2 KB`, max CRD `661 KB` < GKE's `1.5 MB` etcd limit), `bash -n`, `yq`, `verify-jenkins-flag-parity.py`, and GitHub PR CI checks (`Mermaid validate`, `Backstage tests`, `Gitflow Guard`). **No live GCP `Day1` cluster deployment has been executed on these bumped versions yet** (deferred to avoid GCP cloud compute costs until the next live deployment cycle).
+
+### Changed
+- **Argo CD, Argo Workflows/Events, Tekton & GitHub Actions ARC Version Upgrades** ([#717](https://github.com/nubenetes/jenkins-2026/pull/717) — statically validated only; pending next live GCP `Day1` test):
+  - **Argo CD**: Upgraded tracked line `3.5.x` → **`3.6.x`** (**`v3.6.6`** GA + `argo-helm/argo-cd` chart `10.8.4` → **`10.20.9`**, plus `argocd` CLI `v3.6.6` in `jenkins/pipelines/seed/microservices-ci.yml.tmpl`, `config/config.yaml`, `scripts/lib/config.sh`, `argocd/README.md`, and docs).
+  - **Argo Workflows & Argo Events**: Upgraded `v3.7.16` → **`v4.1.7`** (`argocd/argoworkflows/components/workflows/release.yaml`) and Argo Events `v1.9.4` → **`v1.9.13`**. To resolve the 4.x full-schema CRD bloat (`workflows.argoproj.io` `~2.89 MB` > GKE's `~1.5 MB` etcd object limit), substituted the 8 official `v4.1.7` minimal CRDs from `manifests/base/crds/minimal/` (`workflows.argoproj.io` `2,203 B`; largest CRD `661,775 B`), keeping every resource well below etcd limits.
+  - **Tekton Suite (All 6 Vendored Components)**: Re-vendored to latest stable releases — **Pipelines** `v1.13.1` → **`v1.19.0`**, **Triggers** `v0.36.0` → **`v0.37.5`**, **Dashboard** `v0.69.0` → **`v0.75.0`**, **Pruner** `v0.4.0` → **`v0.4.4`**, **Chains** `v0.27.1` → **`v0.30.0`**, **Pipelines-as-Code** `v0.48.0` → **`v0.55.0`**.
+  - **GitHub Actions ARC**: Upgraded OCI Helm chart pair `gha-runner-scale-set-controller` + `gha-runner-scale-set` `0.12.1` → **`0.15.1`** and `ghcr.io/actions/actions-runner` image `2.335.1` → **`2.339.0`**.
+
 ### Added
 - **Engineering Provenance & AI-Assisted Development in README.md** ([`README.md`](README.md)): Added attribution documenting that the repository was generated automatically, primarily by Claude Code Opus 4.8 with occasional contributions from Gemini Google AI Ultra during the 1-month development and testing cycle in June 2026, with GCP infrastructure comprising the primary project cost.
 
@@ -518,6 +535,7 @@ Every milestone release (git tag + GitHub release), newest first. Full detail fo
 
 | Version | Date | Theme |
 |---|---|---|
+| [v1.8.0](#v180---2026-12-13) | 2026-12-13 | **Argo CD 3.6.x, Argo Workflows v4.1.7 (Minimal CRDs), Tekton Suite & ARC 0.15.1** — Upgraded Argo CD (`v3.6.6` / chart `10.20.9`), Argo Workflows (`v4.1.7` with `2.2 KB` minimal CRDs), Argo Events (`v1.9.13`), all 6 Tekton components (`Pipelines v1.19.0`..`PaC v0.55.0`), and ARC (`0.15.1`), plus README engineering provenance (#717; **statically validated only, not yet live-deployed on GCP**) |
 | [v1.7.0](#v170---2026-09-09) | 2026-09-09 | **ArgoCD 3.5.2 GA Upgrade & Component Catalog** — Upgraded ArgoCD to stable v3.5.2 GA and Helm chart 10.8.4 across all configuration, automation, and documentation files; added the Repository Structure and Component Catalog to README.md |
 | [v1.6.3](#v163---2026-07-29) | 2026-07-29 | **Robust Backstage Jenkins plugin & Dockerfile fix** — Tolerate missing develop jobs keylessly and ensure Yarn 4 patches apply during Dockerfile production install |
 | [v1.6.2](#v162---2026-07-19) | 2026-07-19 | **Image retention hardening & develop track enhancements** — Robust gh api package deletion, dynamic develop-tier app-selector in Backstage, Day1 develop build triggers, and develop screenshot suite |

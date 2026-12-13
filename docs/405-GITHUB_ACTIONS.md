@@ -778,7 +778,7 @@ The `githubactions:` block in [`config/config.yaml`](../config/config.yaml)
 | `authMode` | `app` | `app` (GitHub App) \| `pat` (`GIT_TOKEN` fallback) | — |
 | `containerMode` | `dind` | `dind` (privileged build sidecar) \| `kubernetes` (rootless) | — |
 | `seedRuns` | `true` | also `gh workflow run` each fork on Day1 | `JENKINS2026_GITHUBACTIONS_SEED_RUNS` |
-| `versions.arc` | `0.12.1` | the two ARC charts (controller + scale-set; must match) | — |
+| `versions.arc` | `0.15.1` | the two ARC charts (controller + scale-set; must match) | — |
 | `registryCredentialsSecretName` | `arc-registry` | ghcr.io push/pull dockerconfigjson (runner imagePullSecret) | — |
 | `githubAppSecretName` | `arc-github-app` | the GitHub App creds Secret (`githubConfigSecret`) | — |
 

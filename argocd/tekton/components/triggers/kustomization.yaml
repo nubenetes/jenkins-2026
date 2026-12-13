@@ -4,8 +4,8 @@
 # github.com URL is misclassified by kustomize as a git repo - so vendoring the
 # files is the reliable, auditable approach.
 #
-# Source: https://github.com/tektoncd/triggers/releases/download/v0.36.0/{release,interceptors}.yaml
-# (v0.36.0 = latest). To bump: re-download both from the matching tag and update
+# Source: https://github.com/tektoncd/triggers/releases/download/v0.37.5/{release,interceptors}.yaml
+# (v0.37.5 = latest). To bump: re-download both from the matching tag and update
 # config/config.yaml ci.tekton.versions.triggers.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization

@@ -41,7 +41,7 @@ This isn't theoretical — **every floating version here has bitten us at least 
 |---|---|---|---|
 | **Jenkins** chart | `5.9.32` | `config/config.yaml` `jenkins.chart.version` | ArgoCD `targetRevision` ([`jenkins-app.yaml`](../argocd/jenkins-app.yaml)) |
 | **Jenkins plugins** (full set, exact) | per [`helm/jenkins/values-common.yaml`](../helm/jenkins/values-common.yaml) `controller.installPlugins` | same file | `jenkins-plugin-cli`-resolved against `controller.image.tag`; **bump deliberately** — incl. for security advisories (see below) |
-| **ArgoCD** *(policy)* | **latest stable `3.5.x`** + chart `10.8.4` | `config/config.yaml` `argocd.version_constraint` + `chartVersion` | runtime resolve + daily watcher — see below |
+| **ArgoCD** *(policy)* | **latest stable `3.6.x`** + chart `10.20.9` | `config/config.yaml` `argocd.version_constraint` + `chartVersion` | runtime resolve + daily watcher — see below |
 | **OTel operator** chart | `0.117.0` | `config.yaml` `observability.otelOperator.chart.version` | `helm --version` in [`02-otel-operator.sh`](../scripts/02-otel-operator.sh) |
 | **OTel collector** chart | `0.159.0` | `config.yaml` `observability.otelCollector.chart.version` | `helm --version` in [`03-observability.sh`](../scripts/03-observability.sh) |
 | **grafana/k8s-monitoring** | `4.2.0` | `03-observability.sh` (`--version`) | grafana-cloud mode only |
@@ -55,9 +55,9 @@ This isn't theoretical — **every floating version here has bitten us at least 
 | **PostgreSQL** (CNPG database image) | `18.3-system-trixie` | gitops `helm/microservices` `spec.imageName` (`global.postgresImage`) | image tag |
 | **Argo Rollouts** | `2.37.7` | [`argo-rollouts-app.yaml`](../argocd/argo-rollouts-app.yaml) | ArgoCD `targetRevision` |
 | **External Secrets** | `0.12.1` | [`external-secrets-app.yaml`](../argocd/external-secrets-app.yaml) | ArgoCD `targetRevision` |
-| **Tekton** pipelines/triggers/dashboard/… | `v1.13.1` / `v0.36.0` / `v0.69.0` / … | `config.yaml` `tekton.versions` + **vendored** [`argocd/tekton/components/`](../argocd/tekton/) | pinned release YAML, applied by `04-tekton.sh` |
-| **ARC** (`gha-runner-scale-set-controller` + `gha-runner-scale-set` OCI charts — **must match**) | `0.12.1` | [`argocd/githubactions/values.yaml`](../argocd/githubactions/values.yaml) `versions.arc` (reference copy in `config.yaml` `githubactions.versions.arc` — keep in sync) | ArgoCD `targetRevision` on both OCI Helm child apps (templates in [`argocd/githubactions/`](../argocd/githubactions/), applied via [`argocd/githubactions-app.yaml`](../argocd/githubactions-app.yaml) by `04-githubactions.sh` when `ci.engine=githubactions`) |
-| **Argo Workflows + Argo Events** (vendored release YAMLs — **bump both together**) | `v3.7.16` (workflows) / `v1.9.4` (events) | `config.yaml` `argoworkflows.versions.{workflows,events}` + **vendored** [`argocd/argoworkflows/components/`](../argocd/argoworkflows/) | pinned release YAML, applied by `04-argoworkflows.sh` when `ci.engine=argoworkflows`. Stays on the **3.7.x** line: Argo Workflows 4.0 ships full-schema CRDs (the `Workflow` CRD alone is ~2.6 MB) that exceed GKE's ~1.5 MB etcd object limit — revisit when 4.1.x ships the CRD-size fix |
+| **Tekton** pipelines/triggers/dashboard/… | `v1.19.0` / `v0.37.5` / `v0.75.0` / `v0.4.4` / `v0.30.0` / `v0.55.0` | `config.yaml` `tekton.versions` + **vendored** [`argocd/tekton/components/`](../argocd/tekton/) | pinned release YAML, applied by `04-tekton.sh` |
+| **ARC** (`gha-runner-scale-set-controller` + `gha-runner-scale-set` OCI charts — **must match**) | `0.15.1` | [`argocd/githubactions/values.yaml`](../argocd/githubactions/values.yaml) `versions.arc` (reference copy in `config.yaml` `githubactions.versions.arc` — keep in sync) | ArgoCD `targetRevision` on both OCI Helm child apps (templates in [`argocd/githubactions/`](../argocd/githubactions/), applied via [`argocd/githubactions-app.yaml`](../argocd/githubactions-app.yaml) by `04-githubactions.sh` when `ci.engine=githubactions`) |
+| **Argo Workflows + Argo Events** (vendored release YAMLs — **bump both together**) | `v4.1.7` (workflows, minimal CRDs) / `v1.9.13` (events) | `config.yaml` `argoworkflows.versions.{workflows,events}` + **vendored** [`argocd/argoworkflows/components/`](../argocd/argoworkflows/) | pinned release YAML, applied by `04-argoworkflows.sh` when `ci.engine=argoworkflows`. Upgraded to **v4.1.7** by substituting upstream `manifests/base/crds/minimal/` (`workflows.argoproj.io` `2.2 KB`, max CRD `646 KB`) instead of `install.yaml`'s `~2.89 MB` full-schema CRDs so all CRDs fit safely below GKE's `~1.5 MB` etcd object limit |
 | **CI agent images** (shared across three engines — Jenkins pod templates · Tekton tasks · Argo Workflows; the **ARC engine builds runner-native** instead: `actions/setup-java` Temurin 21 for JDK parity, `docker run` semgrep/trivy, CodeQL via `github/codeql-action` — see [405. GitHub Actions](./405-GITHUB_ACTIONS.md) and Known residuals) | maven `3.9.9`, node `20-bookworm`, docker `26-dind`, alpine/k8s `1.31.3`, semgrep `1.79.0`, trivy `0.52.2`, k6 `2.0.0`, `alpine/git:2.54.0`, `codeql-container@c6f3f8cb…` | [`vars/MicroservicesPipeline.groovy`](../vars/MicroservicesPipeline.groovy) · [`tekton/tasks/*.yaml`](../tekton/tasks/) · [`argoworkflows/`](../argoworkflows/) | image tag/digest (the three engines share the same git + codeql pins) |
 | **`yq`** (CI) | `v4.53.3` | `.github/workflows/*` | release-download URL |
 | **mermaid-cli** (docs CI) | `11.16.0` *(mermaid v11 — the major GitHub renders with)* | [`mermaid-validate.yml`](../.github/workflows/mermaid-validate.yml) (`npm install -g @…@11.16.0`) | render-verifies every diagram via [`scripts/verify-mermaid.sh`](../scripts/verify-mermaid.sh); local runs accept any `mmdc` on PATH (or `$MMDC`) |
@@ -70,27 +70,25 @@ This isn't theoretical — **every floating version here has bitten us at least 
 > ever blanked it falls back to the chart repo's latest (same as before the pin), so
 > the pin is additive and can't break the install.
 
-## The ArgoCD version policy — pinned to stable 3.5.x
+## The ArgoCD version policy — pinned to stable 3.6.x
 
 ArgoCD is **not** hard-pinned to a single patch like the rest of the stack; it **tracks
-the latest stable `3.5.x`** (the newest *GA* patch of the 3.5 line, picked up
-automatically via `v3.5.2` and Helm chart `10.8.4`). Previously held at `3.4.x` while 3.5 was in
-prerelease candidates, the stack was upgraded following the general availability of 3.5.0 GA and
-subsequent stable patch releases.
+the latest stable `3.6.x`** (the newest *GA* patch of the 3.6 line, picked up
+automatically via `v3.6.6` and Helm chart `10.20.9`). Previously tracked at `3.5.x` (`v3.5.2` / chart `10.8.4`), the stack was upgraded to `3.6.x` following the GA release of 3.6.0 and subsequent stable patch releases.
 
 Two version knobs, both under `config/config.yaml` `argocd`:
-- **`version_constraint: "3.5.x"`** — the **image** (binary) tracks the latest 3.5.x GA.
-- **`chartVersion: "10.8.4"`** — the **argo-cd Helm chart** is pinned to the 10.x line
-  (chart `10.8.x` ships ArgoCD `3.5.x`). Pinned so the chart's bundled CRDs/RBAC/templates
+- **`version_constraint: "3.6.x"`** — the **image** (binary) tracks the latest 3.6.x GA.
+- **`chartVersion: "10.20.9"`** — the **argo-cd Helm chart** is pinned to the 10.20.x line
+  (chart `10.20.9` ships ArgoCD `v3.6.6`). Pinned so the chart's bundled CRDs/RBAC/templates
   match the pinned binary.
 
-Three mechanisms keep the **image** current within 3.5.x, all reading the same constraint:
+Three mechanisms keep the **image** current within 3.6.x, all reading the same constraint:
 
 1. **Day1** (`scripts/08.5-argocd.sh` → `resolve_argocd_version`): queries the GitHub
-   Releases API and picks the **latest stable** `3.5.x` (e.g. `v3.5.2`).
+   Releases API and picks the **latest stable** `3.6.x` (e.g. `v3.6.6`).
 2. **Day2** (`Day2.redeploy.01-argocd`): re-runs `08.5-argocd.sh` → same resolution, in place.
 3. **Automatic, no re-run** ([`argocd-version-patch-watcher.yaml`](../argocd/argocd-version-patch-watcher.yaml)):
-   a daily CronJob resolves the latest `3.5.x` and live-patches the ArgoCD workloads if the
+   a daily CronJob resolves the latest `3.6.x` and live-patches the ArgoCD workloads if the
    running image differs. The constraint is **templated from config** by `08.5-argocd.sh`
    (`__ARGOCD_CONSTRAINT__`), so Day1, Day2 and the watcher never drift.
 

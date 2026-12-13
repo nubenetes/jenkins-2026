@@ -17,7 +17,7 @@ kind: Namespace
 metadata:
   name: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
     openshift.io/cluster-monitoring: "true"
@@ -42,7 +42,7 @@ metadata:
   name: pipelines-as-code-info
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 rules:
@@ -61,7 +61,7 @@ metadata:
   name: pipelines-as-code-info
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 subjects:
@@ -78,7 +78,7 @@ kind: ClusterRole
 metadata:
   name: pipelines-as-code-aggregate
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
     rbac.authorization.k8s.io/aggregate-to-edit: "true"
@@ -118,7 +118,7 @@ metadata:
   name: pipelines-as-code-controller
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 ---
@@ -128,13 +128,22 @@ metadata:
   name: pipelines-as-code-controller-role
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 rules:
   - apiGroups: [""]
     resources: ["configmaps"]
     verbs: ["get", "list", "watch"]
+  # update is needed to record authenticated provider hostnames in the
+  # auto-trusted-provider-hostnames annotation. No write happens once an
+  # administrator configures trusted-provider-hostnames. Scoped to the controller
+  # ConfigMaps: add the name of any extra controller ConfigMap here when running
+  # several controllers, see hack/second-controller.py.
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["pipelines-as-code"]
+    verbs: ["update", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -142,7 +151,7 @@ metadata:
   name: pipelines-as-code-controller-binding
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 subjects:
@@ -159,7 +168,7 @@ metadata:
   name: pipeline-as-code-controller-clusterrole
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 rules:
@@ -168,10 +177,11 @@ rules:
     verbs: ["create"]
   - apiGroups: [""]
     resources: ["secrets"]
-    verbs: ["get"]
+    verbs: ["get", "create", "update", "delete"]
+    # Repository watch permissions are required for the informer.
   - apiGroups: ["pipelinesascode.tekton.dev"]
     resources: ["repositories"]
-    verbs: ["get", "create", "list"]
+    verbs: ["get", "create", "list", "watch"]
   - apiGroups: ["tekton.dev"]
     resources: ["pipelineruns"]
     verbs: ["get", "list", "create", "patch"]
@@ -185,7 +195,7 @@ metadata:
   name: pipelines-as-code-controller-clusterbinding
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 subjects:
@@ -217,7 +227,7 @@ metadata:
   name: pipelines-as-code-watcher
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 ---
@@ -227,7 +237,7 @@ metadata:
   name: pipelines-as-code-watcher-role
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 rules:
@@ -244,7 +254,7 @@ metadata:
   name: pipelines-as-code-watcher-binding
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 subjects:
@@ -261,19 +271,19 @@ metadata:
   name: pipeline-as-code-watcher-clusterrole
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    verbs: ["get", "create", "update", "delete"]
+    verbs: ["get", "create", "delete", "update"]
   - apiGroups: ["pipelinesascode.tekton.dev"]
     resources: ["repositories"]
     verbs: ["get", "list", "update", "watch"]
   - apiGroups: ["tekton.dev"]
     resources: ["pipelineruns"]
-    verbs: ["get", "delete", "list", "watch", "update", "patch"]
+    verbs: ["get", "create", "delete", "list", "watch", "update", "patch"]
   - apiGroups: ["tekton.dev"]
     resources: ["taskruns"]
     verbs: ["get", "list"]
@@ -290,7 +300,7 @@ metadata:
   name: pipelines-as-code-watcher-clusterbinding
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 subjects:
@@ -322,7 +332,7 @@ metadata:
   name: pipelines-as-code-webhook
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 ---
@@ -332,7 +342,7 @@ metadata:
   name: pipelines-as-code-webhook-role
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 rules:
@@ -342,17 +352,17 @@ rules:
   - apiGroups: [""]
     resources: ["secrets"]
     verbs: ["list", "watch"]
+    # The webhook daemon makes a reconciliation loop on webhook-certs. Whenever
+    # the secret changes it updates the webhook configurations with the certificates
+    # stored in the secret.
   - apiGroups: [""]
     resources: ["secrets"]
     verbs: ["get", "update"]
     resourceNames: ["pipelines-as-code-webhook-certs"]
-    # The webhook daemon makes a reconciliation loop on webhook-certs. Whenever
-    # the secret changes it updates the webhook configurations with the certificates
-    # stored in the secret.
+    # webhook uses leases for leader election
   - apiGroups: ["coordination.k8s.io"]
     resources: ["leases"]
     verbs: ["get", "list", "create", "update", "delete", "patch", "watch"]
-    # webhook uses leases for leader election
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -360,7 +370,7 @@ metadata:
   name: pipelines-as-code-webhook-binding
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 subjects:
@@ -377,10 +387,13 @@ metadata:
   name: pipeline-as-code-webhook-clusterrole
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "update"]
   - apiGroups: ["pipelinesascode.tekton.dev"]
     resources: ["repositories"]
     verbs: ["get", "list", "watch"]
@@ -395,6 +408,10 @@ rules:
     resources: ["validatingwebhookconfigurations"]
     verbs: ["get", "update", "delete"]
     resourceNames: ["validation.pipelinesascode.tekton.dev"]
+    # The webhook makes a SubjectAccessReview request to the API server to check if the user has permission to create a PipelineRun.
+  - apiGroups: ["authorization.k8s.io"]
+    resources: ["subjectaccessreviews"]
+    verbs: ["create"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -402,7 +419,7 @@ metadata:
   name: pipelines-as-code-webhook-clusterbinding
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 subjects:
@@ -434,31 +451,17 @@ kind: CustomResourceDefinition
 metadata:
   name: repositories.pipelinesascode.tekton.dev
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/instance: default
     app.kubernetes.io/part-of: pipelines-as-code
 spec:
   group: pipelinesascode.tekton.dev
   versions:
     - name: v1alpha1
-      subresources:
-        status: {}
       additionalPrinterColumns:
         - jsonPath: .spec.url
           name: URL
           type: string
-        - name: Succeeded
-          type: string
-          jsonPath: '.pipelinerun_status[-1].conditions[?(@.type=="Succeeded")].status'
-        - name: Reason
-          type: string
-          jsonPath: '.pipelinerun_status[-1].conditions[?(@.type=="Succeeded")].reason'
-        - name: StartTime
-          type: date
-          jsonPath: ".pipelinerun_status[-1].startTime"
-        - name: CompletionTime
-          type: date
-          jsonPath: ".pipelinerun_status[-1].completionTime"
       served: true
       storage: true
       schema:
@@ -482,112 +485,6 @@ spec:
               type: string
             metadata:
               type: object
-            pipelinerun_status:
-              items:
-                properties:
-                  annotations:
-                    additionalProperties:
-                      type: string
-                    description: |-
-                      Annotations is additional Status fields for the Resource to save some
-                      additional State as well as convey more information to the user. This is
-                      roughly akin to Annotations on any k8s resource, just the reconciler conveying
-                      richer information outwards.
-                    type: object
-                  completionTime:
-                    description: CompletionTime is the time the PipelineRun completed.
-                    format: date-time
-                    type: string
-                  conditions:
-                    description: Conditions the latest available observations of a resource's current state.
-                    items:
-                      description: |-
-                        Condition defines a readiness condition for a Knative resource.
-                        See: https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/api-conventions.md#typical-status-properties
-                      properties:
-                        lastTransitionTime:
-                          description: |-
-                            LastTransitionTime is the last time the condition transitioned from one status to another.
-                            We use VolatileTime in place of metav1.Time to exclude this from creating equality.Semantic
-                            differences (all other things held constant).
-                          type: string
-                        message:
-                          description: A human readable message indicating details about the transition.
-                          type: string
-                        reason:
-                          description: The reason for the condition's last transition.
-                          type: string
-                        severity:
-                          description: |-
-                            Severity with which to treat failures of this type of condition.
-                            When this is not specified, it defaults to Error.
-                          type: string
-                        status:
-                          description: Status of the condition, one of True, False, Unknown.
-                          type: string
-                        type:
-                          description: Type of condition.
-                          type: string
-                      required:
-                        - status
-                        - type
-                      type: object
-                    type: array
-                  event_type:
-                    description: EventType is the event type of that run
-                    type: string
-                  failure_reason:
-                    additionalProperties:
-                      description: TaskInfos contains information about a task.
-                      properties:
-                        completion_time:
-                          format: date-time
-                          type: string
-                        display_name:
-                          type: string
-                        log_snippet:
-                          type: string
-                        message:
-                          type: string
-                        name:
-                          type: string
-                        reason:
-                          type: string
-                      required:
-                        - name
-                      type: object
-                    description: CollectedTaskInfos is the information about tasks
-                    type: object
-                  logurl:
-                    description: LogURL is the full URL to the log for this run.
-                    type: string
-                  observedGeneration:
-                    description: |-
-                      ObservedGeneration is the 'Generation' of the Service that
-                      was last processed by the controller.
-                    format: int64
-                    type: integer
-                  pipelineRunName:
-                    description: PipelineRunName is the name of the PipelineRun
-                    type: string
-                  sha:
-                    description: SHA is the name of the SHA that has been tested
-                    type: string
-                  sha_url:
-                    description: SHA the URL of the SHA to view it
-                    type: string
-                  startTime:
-                    description: StartTime is the time the PipelineRun is actually started.
-                    format: date-time
-                    type: string
-                  target_branch:
-                    description: TargetBranch is the target branch of that run
-                    type: string
-                  title:
-                    description: Title is the title of the commit SHA that has been tested
-                    type: string
-                type: object
-              type: array
             spec:
               description: |-
                 RepositorySpec defines the desired state of a Repository, including its URL,
@@ -923,6 +820,14 @@ spec:
                             - disable_all
                             - update
                           type: string
+                        token_auto_rotation:
+                          description: |-
+                            TokenAutoRotation controls automatic rotation of expiring GitLab access tokens.
+                            This is disabled by default. When enabled, PAC checks the token's expiry on each webhook event and
+                            rotates it when within 7 days of expiration. The new token is written back to the
+                            Kubernetes Secret. Requires the token to have the 'api' scope.
+                            Set to true to enable.
+                          type: boolean
                       type: object
                     gitops_command_prefix:
                       description: |-
@@ -960,6 +865,36 @@ spec:
                           items:
                             type: string
                           type: array
+                      type: object
+                    status_checks:
+                      description: StatusChecks configures the status checks for the repository.
+                      properties:
+                        enabled:
+                          description: Enabled defines if the status checks should be reported. Default is false.
+                          type: boolean
+                        mode:
+                          description: |-
+                            Mode defines how the status checks should be reported when is enabled.
+                            Options:
+                            - 'per_pipelinerun': Report the status check of each PipelineRun separately.
+                          enum:
+                            - ""
+                            - per_pipelinerun
+                          type: string
+                        unmatched_conclusion:
+                          description: |-
+                            UnmatchedConclusion defines the conclusion to report when pipeline run is not matched. Default is 'skipped'.
+                            this will be used only if mode is 'per_pipelinerun'.
+                            Options:
+                            - 'success': Report as success.
+                            - 'neutral': Report as neutral.
+                            - 'skipped': Report as skipped. Default.
+                          enum:
+                            - ""
+                            - success
+                            - neutral
+                            - skipped
+                          type: string
                       type: object
                   type: object
                 url:
@@ -1043,6 +978,28 @@ data:
   # The application name, you can customize this label. If using the Github App you will need to customize the label on the github app setting as well.
   application-name: "Pipelines as Code CI"
 
+  # Comma separated list of the hosted VCS hostnames this controller is allowed
+  # to send its Git provider credentials to, for example:
+  #
+  #   trusted-provider-hostnames: "ghe.example.com,gitlab.example.com"
+  #
+  # While this key is empty, the controller manages the policy: the public SaaS
+  # instances (github.com, gitlab.com, bitbucket.org, gitea.com, codeberg.org)
+  # stay trusted and the hostname of every webhook whose signature was verified
+  # is recorded in the auto-trusted-provider-hostnames ConfigMap annotation.
+  #
+  # A non-empty list is authoritative for every hostname, the public ones
+  # included, and the controller stops learning hosts. Listing only your own
+  # instance is how you forbid this controller from talking to public SaaS.
+  #
+  # The allowlist gates the GitHub provider today; the other providers are being
+  # moved onto it.
+  #
+  # Set it explicitly when using incoming webhooks, they carry no signature and
+  # can't be used to establish that trust, and when this ConfigMap is managed by
+  # GitOps tooling that prunes controller-owned annotations.
+  trusted-provider-hostnames: ""
+
   # Whether to automatically create a secret with the token to be use by git-clone
   secret-auto-create: "true"
 
@@ -1067,22 +1024,16 @@ data:
   secret-github-app-scope-extra-repos: ""
 
   # The default hub API url to use, by default it is Artifact Hub's API.
-  hub-url: "https://artifacthub.io/api/v1"
-
-  # The default hub catalog type, by default it is artifacthub.
-  # Other supported values: tektonhub (for custom self-hosted Tekton Hub instances)
-  hub-catalog-type: "artifacthub"
+  hub-url: "https://artifacthub.io"
 
   # Additional Hub Catalogs are supported, for example:
   #
   # catalog-1-id: custom
   # catalog-1-name: tekton
-  # catalog-1-url: https://api.custom.hub/v1
-  # catalog-1-type: tektonhub
+  # catalog-1-url: https://api.custom.hub
   #
-  # With this configuration, a catalog of type "tektonhub" (or alternatively,
-  # of type "artifacthub") named "custom" will be available at
-  # https://api.custom.hub/v1, using the catalog named "tekton" . Users can
+  # With this configuration, a catalog named "custom" will be available at
+  # https://api.custom.hub, using the catalog named "tekton". Users can
   # reference these catalogs in their templates like this:
   #
   # pipelinesascode.tekton.dev/task: "custom://task"
@@ -1189,6 +1140,32 @@ data:
   # Default: false
   require-ok-to-test-sha: "false"
 
+  # Enable the PipelineRun follow-ups, the on-pipelinerun annotation chaining
+  # PipelineRuns after their dependencies. Tech preview.
+  # Default: false
+  enable-follow-up-runs: "false"
+
+  # Enable retrying Git provider API requests when hitting rate limits (429,
+  # or 403 with rate limit headers on GitHub) or transient server errors.
+  # Retries use exponential backoff with jitter and honor the Retry-After and
+  # X-RateLimit-Reset headers, giving up when the reset is further away than
+  # api-retry-max-wait-seconds.
+  # When false, the GitLab client keeps the retry behaviour of the upstream
+  # GitLab Go client and the GitHub client does not retry.
+  # Default: false
+  enable-api-retry: "false"
+
+  # Maximum number of attempts (initial request included) when enable-api-retry
+  # is true. Values lower than 1 fall back to the default.
+  # Default: 4
+  api-retry-max-attempts: "4"
+
+  # Maximum time in seconds to wait between retries when enable-api-retry is
+  # true. If the provider rate limit reset is further away than this, the
+  # request fails instead of blocking.
+  # Default: 120
+  api-retry-max-wait-seconds: "120"
+
   # When enabled, this option prevents duplicate pipeline runs when a commit appears in
   # both a push event and a pull request. If a push event comes from a commit that is
   # part of an open pull request, the push event will be skipped as it would create
@@ -1204,19 +1181,36 @@ data:
 
   # Configure a custom console here, the driver support custom parameters from
   # Repo CR along a few other template variable, see documentation for more
-  # details
+  # details.
+  #
+  # When custom-console-url is set, custom-console-url-pr-details,
+  # custom-console-url-namespace, and custom-console-url-pr-tasklog should
+  # also be set, otherwise links in status reports will be broken.
   #
   # custom-console-name: Console Name
   # custom-console-url: https://url
+  # custom-console-url-namespace: pipelines-as-code
   # custom-console-url-pr-details: https://url/ns/{{ namespace }}/{{ pr }}
   # custom-console-url-pr-tasklog: https://url/ns/{{ namespace }}/{{ pr }}/logs/{{ task }}
+  # custom-console-url-pr-steplog: https://url/ns/{{ namespace }}/{{ pr }}/logs/{{ task }}/{{ step }}
+
+  # Add the breakdown of the steps of every task to the status reported back to
+  # the Git provider. The steps are listed under their task with a link to
+  # their logs on the console, which lets you jump straight to the logs of a
+  # step of a task using StepActions. Set it to false to only report the tasks.
+  status-show-steps: "true"
+
+  # Enable or disable the feature to support edited comments events.
+  # When enabled, edited comments will be processed and PipelineRuns will be triggered on them.
+  # Default: false
+  support-edited-comments: "false"
 
 kind: ConfigMap
 metadata:
   name: pipelines-as-code
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 ---
 
@@ -1242,7 +1236,7 @@ metadata:
 apiVersion: v1
 data:
   # pipelines as code controller version
-  version: "v0.48.0"
+  version: "v0.55.0"
 
   # controller url to be used for configuring webhook using cli
   controller-url: ""
@@ -1257,7 +1251,7 @@ metadata:
   name: pipelines-as-code-info
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 ---
 
@@ -1280,7 +1274,7 @@ metadata:
   name: pipelines-as-code-webhook-certs
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 # The data is populated at install time
 ---
@@ -1289,7 +1283,7 @@ kind: ValidatingWebhookConfiguration
 metadata:
   name: validation.pipelinesascode.tekton.dev
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 webhooks:
   - admissionReviewVersions: ["v1"]
@@ -1300,6 +1294,34 @@ webhooks:
     failurePolicy: Fail
     sideEffects: None
     name: validation.pipelinesascode.tekton.dev
+  # Tekton can start cloning as soon as the API server saves the release.
+  - name: queued-token.pipelinesascode.tekton.dev
+    admissionReviewVersions: ["v1"]
+    clientConfig:
+      service:
+        name: pipelines-as-code-webhook
+        namespace: pipelines-as-code
+        path: /validate
+    failurePolicy: Fail
+    sideEffects: NoneOnDryRun
+    timeoutSeconds: 30
+    rules:
+      - operations: ["UPDATE"]
+        apiGroups: ["tekton.dev"]
+        apiVersions: ["v1"]
+        resources: ["pipelineruns"]
+        scope: Namespaced
+    matchConditions:
+      - name: release
+        expression: >-
+          has(oldObject.spec.status) && oldObject.spec.status == "PipelineRunPending" &&
+          (!has(object.spec.status) || object.spec.status == "")
+      - name: github-app
+        expression: >-
+          has(oldObject.metadata.annotations) &&
+          "pipelinesascode.tekton.dev/installation-id" in oldObject.metadata.annotations &&
+          "pipelinesascode.tekton.dev/git-auth-secret" in oldObject.metadata.annotations &&
+          !("pipelinesascode.tekton.dev/ghe-url" in oldObject.metadata.annotations)
 ---
 
 # Copyright 2026 Red Hat
@@ -1322,7 +1344,7 @@ metadata:
   name: pipelines-as-code-config-observability
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 data:
   metrics-protocol: prometheus
@@ -1355,20 +1377,6 @@ data:
     # metrics-export-interval specifies how often metrics are exported.
     # Only applicable for grpc and http/protobuf protocols.
     # metrics-export-interval: "30s"
-
-    # tracing-protocol specifies the trace export protocol.
-    # Supported values: "grpc", "http/protobuf", "none".
-    # Default is "none" (tracing disabled).
-    # tracing-protocol: "none"
-
-    # tracing-endpoint specifies the OTLP collector endpoint.
-    # Required when tracing-protocol is "grpc" or "http/protobuf".
-    # The OTEL_EXPORTER_OTLP_ENDPOINT env var takes precedence if set.
-    # tracing-endpoint: "http://otel-collector.observability.svc.cluster.local:4317"
-
-    # tracing-sampling-rate controls the fraction of traces sampled.
-    # 0.0 = none, 1.0 = all. Default is 0 (none).
-    # tracing-sampling-rate: "1.0"
 
     # runtime-profiling enables/disables the pprof profiling server on port 8008.
     # Supported values: "enabled", "disabled" (default).
@@ -1501,7 +1509,7 @@ metadata:
   name: pipelines-as-code-controller
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 spec:
   replicas: 1
@@ -1519,7 +1527,7 @@ spec:
         app.kubernetes.io/component: controller
         app.kubernetes.io/instance: default
         app.kubernetes.io/part-of: pipelines-as-code
-        app.kubernetes.io/version: "v0.48.0"
+        app.kubernetes.io/version: "v0.55.0"
     spec:
       securityContext:
         runAsNonRoot: true
@@ -1528,7 +1536,7 @@ spec:
       serviceAccountName: pipelines-as-code-controller
       containers:
         - name: pac-controller
-          image: "ghcr.io/tektoncd/pipelines-as-code/pipelines-as-code-controller:v0.48.0"
+          image: "ghcr.io/tektoncd/pipelines-as-code/pipelines-as-code-controller:v0.55.0"
           imagePullPolicy: Always
           ports:
             - name: api
@@ -1620,7 +1628,7 @@ metadata:
   namespace: pipelines-as-code
   labels:
     app: pipelines-as-code-controller
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 spec:
   ports:
@@ -1657,7 +1665,7 @@ metadata:
   name: pipelines-as-code-watcher
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 spec:
   replicas: 1
@@ -1674,7 +1682,7 @@ spec:
         app.kubernetes.io/component: watcher
         app.kubernetes.io/instance: default
         app.kubernetes.io/part-of: pipelines-as-code
-        app.kubernetes.io/version: "v0.48.0"
+        app.kubernetes.io/version: "v0.55.0"
         app: pipelines-as-code-watcher
     spec:
       securityContext:
@@ -1684,7 +1692,7 @@ spec:
       serviceAccountName: pipelines-as-code-watcher
       containers:
         - name: pac-watcher
-          image: "ghcr.io/tektoncd/pipelines-as-code/pipelines-as-code-watcher:v0.48.0"
+          image: "ghcr.io/tektoncd/pipelines-as-code/pipelines-as-code-watcher:v0.55.0"
           imagePullPolicy: Always
           env:
           - name: CONFIG_LOGGING_NAME
@@ -1748,7 +1756,7 @@ metadata:
   name: pipelines-as-code-watcher
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
     app: pipelines-as-code-watcher
 spec:
@@ -1782,7 +1790,7 @@ metadata:
   name: pipelines-as-code-webhook
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 spec:
   replicas: 1
@@ -1799,7 +1807,7 @@ spec:
         app.kubernetes.io/component: webhook
         app.kubernetes.io/instance: default
         app.kubernetes.io/part-of: pipelines-as-code
-        app.kubernetes.io/version: "v0.48.0"
+        app.kubernetes.io/version: "v0.55.0"
     spec:
       securityContext:
         runAsNonRoot: true
@@ -1808,7 +1816,7 @@ spec:
       serviceAccountName: pipelines-as-code-webhook
       containers:
         - name: pac-webhook
-          image: "ghcr.io/tektoncd/pipelines-as-code/pipelines-as-code-webhook:v0.48.0"
+          image: "ghcr.io/tektoncd/pipelines-as-code/pipelines-as-code-webhook:v0.55.0"
           env:
             - name: CONFIG_LOGGING_NAME
               value: pac-config-logging
@@ -1829,6 +1837,8 @@ spec:
           ports:
             - name: https-webhook
               containerPort: 8443
+            - name: metrics
+              containerPort: 9090
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -1855,13 +1865,17 @@ metadata:
   name: pipelines-as-code-webhook
   namespace: pipelines-as-code
   labels:
-    app.kubernetes.io/version: "v0.48.0"
+    app.kubernetes.io/version: "v0.55.0"
     app.kubernetes.io/part-of: pipelines-as-code
 spec:
   ports:
     - name: https-webhook
       port: 443
       targetPort: 8443
+    - name: http-metrics
+      port: 9090
+      protocol: TCP
+      targetPort: 9090
   selector:
     app.kubernetes.io/name: webhook
     app.kubernetes.io/component: webhook
