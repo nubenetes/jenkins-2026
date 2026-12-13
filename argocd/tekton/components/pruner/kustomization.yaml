@@ -1,7 +1,7 @@
 # Tekton Pruner - garbage-collects completed PipelineRuns/TaskRuns, the Tekton
 # equivalent of the Jenkins pipelines' buildDiscarder.
 # VENDORED (release.yaml) - GitHub-only release, vendored like the other
-# components. Source: https://github.com/tektoncd/pruner/releases/download/v0.4.0/release.yaml
+# components. Source: https://github.com/tektoncd/pruner/releases/download/v0.4.4/release.yaml
 #
 # The patch lowers the default global historyLimit 100 -> 5. Each microservices
 # PipelineRun fans out into ~10 TaskRun pods, each pulling large build-tool

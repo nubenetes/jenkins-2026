@@ -416,12 +416,12 @@ exactly like the other app-of-apps), which renders seven child Applications:
 
 | Child Application | Source | Sync wave | Notes |
 |---|---|---|---|
-| `tekton-pipelines` | [`argocd/tekton/components/pipelines`](../argocd/tekton/components/pipelines) (vendored `v1.13.1` `release.yaml`) | 0 | the engine + CRDs |
-| `tekton-triggers` | [`argocd/tekton/components/triggers`](../argocd/tekton/components/triggers) (vendored `v0.36.0` release + interceptors) | 1 | API/webhook-driven runs |
-| `tekton-dashboard` | [`argocd/tekton/components/dashboard`](../argocd/tekton/components/dashboard) (vendored `v0.69.0` `release-full.yaml`) | 1 | **read-write** GUI; no native auth |
-| `tekton-pruner` | [`argocd/tekton/components/pruner`](../argocd/tekton/components/pruner) (vendored `v0.4.0`) | 1 | GC of completed runs — `historyLimit: 5` (deliberately lower than Jenkins' `buildDiscarder` 20, to keep pod/image accumulation off the 50 GiB node disk) |
-| `tekton-chains` | [`argocd/tekton/components/chains`](../argocd/tekton/components/chains) (vendored `v0.27.1`) | 1 | supply-chain: x509/cosign image signing + in-toto SLSA provenance + Rekor; own `tekton-chains` ns |
-| `tekton-pac` | [`argocd/tekton/components/pac`](../argocd/tekton/components/pac) (vendored `v0.48.0`) | 1 | Pipelines-as-Code controller; own `pipelines-as-code` ns; webhook receiver exposed at `pac.<baseDomain>` |
+| `tekton-pipelines` | [`argocd/tekton/components/pipelines`](../argocd/tekton/components/pipelines) (vendored `v1.19.0` `release.yaml`) | 0 | the engine + CRDs |
+| `tekton-triggers` | [`argocd/tekton/components/triggers`](../argocd/tekton/components/triggers) (vendored `v0.37.5` release + interceptors) | 1 | API/webhook-driven runs |
+| `tekton-dashboard` | [`argocd/tekton/components/dashboard`](../argocd/tekton/components/dashboard) (vendored `v0.75.0` `release-full.yaml`) | 1 | **read-write** GUI; no native auth |
+| `tekton-pruner` | [`argocd/tekton/components/pruner`](../argocd/tekton/components/pruner) (vendored `v0.4.4`) | 1 | GC of completed runs — `historyLimit: 5` (deliberately lower than Jenkins' `buildDiscarder` 20, to keep pod/image accumulation off the 50 GiB node disk) |
+| `tekton-chains` | [`argocd/tekton/components/chains`](../argocd/tekton/components/chains) (vendored `v0.30.0`) | 1 | supply-chain: x509/cosign image signing + in-toto SLSA provenance + Rekor; own `tekton-chains` ns |
+| `tekton-pac` | [`argocd/tekton/components/pac`](../argocd/tekton/components/pac) (vendored `v0.55.0`) | 1 | Pipelines-as-Code controller; own `pipelines-as-code` ns; webhook receiver exposed at `pac.<baseDomain>` |
 | `tekton-pipeline-as-code` | [`tekton/`](../tekton/) (Tasks/Pipelines/Triggers/RBAC + the `tekton-ci` SA) | 2 | the ported pipeline; lands in the `tekton-ci` namespace |
 
 Operational notes on the app-of-apps:
@@ -458,7 +458,7 @@ everywhere. The choice per layer:
 
 There is **no official Tekton Helm chart** — upstream ships release YAMLs. Using
 a community chart would (a) rarely carry the exact pinned version (e.g.
-`v1.13.1`), and (b) insert a third party into the supply chain of the CI engine.
+`v1.19.0`), and (b) insert a third party into the supply chain of the CI engine.
 Pinning the official, vendored release manifest is the stronger
 posture. (Contrast: `observability-oss` *does* use Helm for its children —
 because kube-prometheus-stack/Loki/Tempo *have* well-maintained official charts.)
@@ -902,12 +902,12 @@ hence it is preferred.
 
 Two more child Applications round out the Tekton stack:
 
-- **Pruner** (`v0.4.0`) — garbage-collects completed PipelineRuns/TaskRuns. Its
+- **Pruner** (`v0.4.4`) — garbage-collects completed PipelineRuns/TaskRuns. Its
   `tekton-pruner-default-spec` is patched to `historyLimit: 5` (the vendored
   default is 100) — deliberately lower than the Jenkins pipelines'
   `buildDiscarder(numToKeepStr: '20')` to keep pod/image accumulation off the
   50 GiB node disk. No extra setup.
-- **Chains** (`v0.27.1`) — supply-chain security: signs the built container
+- **Chains** (`v0.30.0`) — supply-chain security: signs the built container
   images and emits **in-toto SLSA provenance** attestations, storing OCI
   signatures alongside the image in ghcr.io and recording them in the public
   **Rekor** transparency log (`chains-config` patched in the kustomization). This

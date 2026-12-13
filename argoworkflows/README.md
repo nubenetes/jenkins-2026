@@ -23,8 +23,8 @@ chart ([`argocd/argoworkflows/`](../argocd/argoworkflows/)) that renders child
 Applications for the **Argo Workflows** control plane (`workflow-controller` +
 `argo-server`), **Argo Events** (unified `controller-manager` + EventBus), and the
 pipelines-as-code under this directory. The pinned component versions are **vendored**
-at `argocd/argoworkflows/components/*/` (`release.yaml`): Argo Workflows `v3.7.15` +
-Argo Events `v1.9.4` (config/config.yaml `argoworkflows.versions`; see
+at `argocd/argoworkflows/components/*/` (`release.yaml`): Argo Workflows `v4.1.7` (with minimal CRDs) +
+Argo Events `v1.9.13` (config/config.yaml `argoworkflows.versions`; see
 [`docs/602`](../docs/602-VERSION_PINNING.md)).
 [`scripts/06-argoworkflows-pipelines.sh`](../scripts/06-argoworkflows-pipelines.sh)
 then activates CI imperatively (see **How runs are created** below).

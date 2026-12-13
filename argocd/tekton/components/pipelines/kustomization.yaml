@@ -5,8 +5,8 @@
 # github.com URL is misclassified by kustomize as a git repo, so a remote
 # resource isn't viable. Vendoring is reliable (local file) and auditable.
 #
-# Source: https://github.com/tektoncd/pipeline/releases/download/v1.13.1/release.yaml
-# (v1.13.1 = latest). To bump: re-download release.yaml from the matching tag and
+# Source: https://github.com/tektoncd/pipeline/releases/download/v1.19.0/release.yaml
+# (v1.19.0 = latest). To bump: re-download release.yaml from the matching tag and
 # update config/config.yaml ci.tekton.versions.pipelines.
 #
 # (Tekton controller OpenTelemetry tracing is a follow-up: release.yaml ships a

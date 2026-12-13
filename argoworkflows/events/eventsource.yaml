@@ -23,7 +23,7 @@ spec:
         targetPort: 12000
   github:
     microservices:
-      # organizations: [nubenetes] satisfies Argo Events v1.9.4's github EventSource
+      # organizations: [nubenetes] satisfies Argo Events v1.9.13's github EventSource
       # validation ("either repositories or organizations is required" — a hard check in
       # recent releases that an empty `repositories: []` fails, leaving the EventSource
       # unreconciled). We keep it org-level rather than a static per-repo `repositories:`

@@ -1,10 +1,10 @@
-# Argo CD Configuration (pinned to stable 3.5.x)
+# Argo CD Configuration (pinned to stable 3.6.x)
 
 This directory contains manifests and configurations for deploying and managing Argo CD.
 
-## Version policy: pinned to stable 3.5.x
+## Version policy: pinned to stable 3.6.x
 
-ArgoCD is pinned to the latest stable **`3.5.x` line** (`v3.5.2` GA, Helm chart `10.8.4`). Both knobs live in [`config/config.yaml`](../config/config.yaml) `argocd` (`version_constraint: "3.5.x"` + `chartVersion: "10.8.4"`). The image is resolved dynamically by `scripts/08.5-argocd.sh` and continuously kept up to date by the daily `argocd-version-patch-watcher` CronJob. See [`docs/602-VERSION_PINNING.md`](../docs/602-VERSION_PINNING.md).
+ArgoCD is pinned to the latest stable **`3.6.x` line** (`v3.6.6` GA, Helm chart `10.20.9`). Both knobs live in [`config/config.yaml`](../config/config.yaml) `argocd` (`version_constraint: "3.6.x"` + `chartVersion: "10.20.9"`). The image is resolved dynamically by `scripts/08.5-argocd.sh` and continuously kept up to date by the daily `argocd-version-patch-watcher` CronJob. See [`docs/602-VERSION_PINNING.md`](../docs/602-VERSION_PINNING.md).
 
 ### Argo CD 3.5.x architectural notes & features
 
@@ -29,7 +29,7 @@ Upgrading to v3.5 introduces several structural improvements and changes:
 
 ## Patch Watcher Service
 
-The `argocd-version-patch-watcher` CronJob is deployed to run daily at midnight. It queries GitHub Releases for new releases on the tracked line (currently **`3.5.x`**, templated from [`config/config.yaml`](../config/config.yaml) `argocd.version_constraint`), compares them to the running in-cluster tags, and live-patches the deployments/statefulsets when a newer stable patch version is published.
+The `argocd-version-patch-watcher` CronJob is deployed to run daily at midnight. It queries GitHub Releases for new releases on the tracked line (currently **`3.6.x`**, templated from [`config/config.yaml`](../config/config.yaml) `argocd.version_constraint`), compares them to the running in-cluster tags, and live-patches the deployments/statefulsets when a newer stable patch version is published.
 
 ## Topology: `ApplicationSet` vs app-of-apps vs single `Application`
 
@@ -181,12 +181,12 @@ Only applied when `observability.mode=oss` (by [`scripts/03-observability.sh`](.
 
 Only applied when `ci.engine=tekton` (by [`scripts/04-tekton.sh`](../scripts/04-tekton.sh), one of the four mutually-exclusive CI engines — see [`docs/404-TEKTON.md`](../docs/404-TEKTON.md)). The parent `Application` renders the local Helm chart [`tekton/`](tekton), which emits seven child `Application`s, ordered by `argocd.argoproj.io/sync-wave`:
 
-- **`tekton-pipelines`** (wave 0) — [`tekton/components/pipelines`](tekton/components/pipelines): a kustomization over the **vendored** `release.yaml` (Tekton v1.13.1). Oversized-CRD handling (`ServerSideApply=true` + `ServerSideDiff=true`; `Replace=true` was deliberately removed — SSA reconciles the CRDs without the 256 KB annotation and, unlike `kubectl replace`, doesn't rewrite every unchanged object on each sync) — same diff rationale as `cnpg-operator`.
-- **`tekton-triggers`** (wave 1) — [`tekton/components/triggers`](tekton/components/triggers): vendored `release.yaml` + `interceptors.yaml` (v0.36.0).
-- **`tekton-dashboard`** (wave 1) — [`tekton/components/dashboard`](tekton/components/dashboard): vendored `release-full.yaml` (v0.69.0, read-write GUI). Exposed behind Google IAP by [`scripts/09-gateway.sh`](../scripts/09-gateway.sh).
-- **`tekton-pruner`** (wave 1) — [`tekton/components/pruner`](tekton/components/pruner): vendored `release.yaml` (v0.4.0) + a patch lowering the global `historyLimit` 100 → 5 (parity with the Jenkins `buildDiscarder`). GC of completed runs.
-- **`tekton-chains`** (wave 1) — [`tekton/components/chains`](tekton/components/chains): vendored `release.yaml` (v0.27.1) + a `chains-config` patch enabling x509/cosign image signing, in-toto SLSA provenance and the Rekor transparency log. Installs into its own `tekton-chains` namespace. The cosign `signing-secrets` is generated out-of-band (`cosign generate-key-pair k8s://tekton-chains/signing-secrets`) and ArgoCD ignores its `data` so it is never overwritten.
-- **`tekton-pac`** (wave 1) — [`tekton/components/pac`](tekton/components/pac): vendored `release.yaml` (v0.48.0, k8s variant) — the Pipelines-as-Code controller, in its own `pipelines-as-code` namespace. Webhook mode (no GitHub App): the controller is exposed publicly at `pac.<baseDomain>` (no IAP) by [`scripts/09-gateway.sh`](../scripts/09-gateway.sh), per-fork `Repository` CRs live in [`tekton/pac/`](../tekton/pac/), and webhooks are created on the forks by [`scripts/06-tekton-pipelines.sh`](../scripts/06-tekton-pipelines.sh). See [`docs/404-TEKTON.md`](../docs/404-TEKTON.md#pipelines-as-code-pac-git-driven-ci).
+- **`tekton-pipelines`** (wave 0) — [`tekton/components/pipelines`](tekton/components/pipelines): a kustomization over the **vendored** `release.yaml` (Tekton v1.19.0). Oversized-CRD handling (`ServerSideApply=true` + `ServerSideDiff=true`; `Replace=true` was deliberately removed — SSA reconciles the CRDs without the 256 KB annotation and, unlike `kubectl replace`, doesn't rewrite every unchanged object on each sync) — same diff rationale as `cnpg-operator`.
+- **`tekton-triggers`** (wave 1) — [`tekton/components/triggers`](tekton/components/triggers): vendored `release.yaml` + `interceptors.yaml` (v0.37.5).
+- **`tekton-dashboard`** (wave 1) — [`tekton/components/dashboard`](tekton/components/dashboard): vendored `release-full.yaml` (v0.75.0, read-write GUI). Exposed behind Google IAP by [`scripts/09-gateway.sh`](../scripts/09-gateway.sh).
+- **`tekton-pruner`** (wave 1) — [`tekton/components/pruner`](tekton/components/pruner): vendored `release.yaml` (v0.4.4) + a patch lowering the global `historyLimit` 100 → 5 (parity with the Jenkins `buildDiscarder`). GC of completed runs.
+- **`tekton-chains`** (wave 1) — [`tekton/components/chains`](tekton/components/chains): vendored `release.yaml` (v0.30.0) + a `chains-config` patch enabling x509/cosign image signing, in-toto SLSA provenance and the Rekor transparency log. Installs into its own `tekton-chains` namespace. The cosign `signing-secrets` is generated out-of-band (`cosign generate-key-pair k8s://tekton-chains/signing-secrets`) and ArgoCD ignores its `data` so it is never overwritten.
+- **`tekton-pac`** (wave 1) — [`tekton/components/pac`](tekton/components/pac): vendored `release.yaml` (v0.55.0, k8s variant) — the Pipelines-as-Code controller, in its own `pipelines-as-code` namespace. Webhook mode (no GitHub App): the controller is exposed publicly at `pac.<baseDomain>` (no IAP) by [`scripts/09-gateway.sh`](../scripts/09-gateway.sh), per-fork `Repository` CRs live in [`tekton/pac/`](../tekton/pac/), and webhooks are created on the forks by [`scripts/06-tekton-pipelines.sh`](../scripts/06-tekton-pipelines.sh). See [`docs/404-TEKTON.md`](../docs/404-TEKTON.md#pipelines-as-code-pac-git-driven-ci).
 - **`tekton-pipeline-as-code`** (wave 2) — the repo-root [`tekton/`](../tekton) dir (Tasks/Pipelines/Triggers/RBAC + the `tekton-ci` ServiceAccount + the PaC `Repository` CRs under [`tekton/pac/`](../tekton/pac/)), synced into the `tekton-ci` namespace. Wave 2 so the Pipelines/Triggers/PaC CRDs (waves 0–1) exist first.
 
 - **Vendored manifests**: `tekton/components/*/release*.yaml` — Tekton ships recent releases only as GitHub assets (not on the GCS bucket), and a `github.com` URL is git-misclassified by kustomize. Versions kept in sync with `ci.tekton.versions` in [`config/config.yaml`](../config/config.yaml).
