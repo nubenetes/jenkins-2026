@@ -19,6 +19,14 @@ All notable changes to **jenkins-2026** are documented here, following
 
 ## [Unreleased]
 
+### Changed
+- **Argo CD, Argo Workflows/Events, Tekton & GitHub Actions ARC Version Upgrades (Statically Validated — Pending Next Live GCP `Day1` Deployment)**:
+  - **Argo CD**: Upgraded tracked line `3.5.x` → **`3.6.x`** (`v3.6.6` GA + `argo-helm/argo-cd` chart `10.8.4` → **`10.20.9`**, plus `argocd` CLI `v3.6.6` in `jenkins/pipelines/seed/microservices-ci.yml.tmpl`).
+  - **Argo Workflows & Argo Events**: Upgraded `v3.7.16` → **`v4.1.7`** (`argocd/argoworkflows/components/workflows/release.yaml`) and Argo Events `v1.9.4` → **`v1.9.13`**. To resolve the 4.x full-schema CRD bloat (`workflows.argoproj.io` `~2.89 MB` > GKE `~1.5 MB` etcd object limit), substituted the 8 official `v4.1.7` minimal CRDs from `manifests/base/crds/minimal/` (`workflows.argoproj.io` `2.2 KB`; largest CRD `661 KB`), keeping every CRD safely below etcd limits.
+  - **Tekton Suite**: Re-vendored all 6 components to latest stable releases — **Pipelines** `v1.13.1` → **`v1.19.0`**, **Triggers** `v0.36.0` → **`v0.37.5`**, **Dashboard** `v0.69.0` → **`v0.75.0`**, **Pruner** `v0.4.0` → **`v0.4.4`**, **Chains** `v0.27.1` → **`v0.30.0`**, **Pipelines-as-Code** `v0.48.0` → **`v0.55.0`**.
+  - **GitHub Actions ARC**: Upgraded OCI Helm chart pair `gha-runner-scale-set-controller` + `gha-runner-scale-set` `0.12.1` → **`0.15.1`** and `ghcr.io/actions/actions-runner` image `2.335.1` → **`2.339.0`**.
+  - Verified statically via `helm template`, `kubectl kustomize` across all 10 kustomize roots, `bash -n`, `yq`, and `scripts/verify-jenkins-flag-parity.py` (no GCP cluster deployed).
+
 ### Added
 - **Engineering Provenance & AI-Assisted Development in README.md** ([`README.md`](README.md)): Added attribution documenting that the repository was generated automatically, primarily by Claude Code Opus 4.8 with occasional contributions from Gemini Google AI Ultra during the 1-month development and testing cycle in June 2026, with GCP infrastructure comprising the primary project cost.
 

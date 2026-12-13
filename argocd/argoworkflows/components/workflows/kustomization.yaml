@@ -5,12 +5,12 @@
 # bucket, and a github.com URL is misclassified by kustomize as a git repo, so a
 # remote resource isn't viable. Vendoring is reliable (local file) and auditable.
 #
-# Source: https://github.com/argoproj/argo-workflows/releases/download/v3.7.16/install.yaml
-# (v3.7.16 = pinned; stays on the 3.7.x line — Argo Workflows 4.0 ships full-schema
-# CRDs — the Workflow CRD alone is ~2.6 MB — that exceed GKE's ~1.5 MB etcd object
-# limit and can't be applied; revisit when 4.1.x ships the CRD-size fix). To bump:
-# re-download install.yaml from the matching tag into release.yaml and update
-# config/config.yaml argoworkflows.versions.workflows.
+# Source: https://github.com/argoproj/argo-workflows/releases/download/v4.1.7/install.yaml
+# (v4.1.7 = pinned; uses upstream v4.1.7 minimal CRDs from manifests/base/crds/minimal/
+# because install.yaml's full-schema workflows.argoproj.io CRD is ~2.89 MB and exceeds
+# GKE's ~1.5 MB etcd object limit, whereas minimal workflows.argoproj.io is 2.2 KB). To bump:
+# swap CRDs with upstream manifests/base/crds/minimal/ from the matching tag into release.yaml
+# and update config/config.yaml argoworkflows.versions.workflows.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: argo

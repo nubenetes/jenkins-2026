@@ -49,7 +49,7 @@ resolve_argocd_version() {
     return 0
   fi
   
-  # Format constraint into regex (e.g. "3.5.x" -> "^v3\.5\.[0-9]+$")
+  # Format constraint into regex (e.g. "3.6.x" -> "^v3\.6\.[0-9]+$")
   local base_prefix=$(echo "${constraint}" | sed 's/\.x$//' | sed 's/\./\\./g')
   local stable_regex="^v${base_prefix}\.[0-9]+$"
   local any_regex="^v${base_prefix}\.[0-9]+(-rc[0-9]+)?$"

@@ -191,9 +191,9 @@ export J2026_JENKINS_OIDC_ADMIN_EMAIL
 
 export J2026_TEKTON_NAMESPACE="$(yq_get '.tekton.namespace' 'tekton-pipelines')"
 export J2026_TEKTON_PIPELINE_NAMESPACE="$(yq_get '.tekton.pipelineNamespace' 'tekton-ci')"
-export J2026_TEKTON_VERSION_PIPELINES="$(yq_get '.tekton.versions.pipelines' 'v1.13.1')"
-export J2026_TEKTON_VERSION_TRIGGERS="$(yq_get '.tekton.versions.triggers' 'v0.36.0')"
-export J2026_TEKTON_VERSION_DASHBOARD="$(yq_get '.tekton.versions.dashboard' 'v0.69.0')"
+export J2026_TEKTON_VERSION_PIPELINES="$(yq_get '.tekton.versions.pipelines' 'v1.19.0')"
+export J2026_TEKTON_VERSION_TRIGGERS="$(yq_get '.tekton.versions.triggers' 'v0.37.5')"
+export J2026_TEKTON_VERSION_DASHBOARD="$(yq_get '.tekton.versions.dashboard' 'v0.75.0')"
 export J2026_TEKTON_DASHBOARD_MODE="$(yq_get '.tekton.dashboard.mode' 'full')"
 export J2026_TEKTON_DASHBOARD_SERVICE="$(yq_get '.tekton.dashboard.serviceName' 'tekton-dashboard')"
 export J2026_TEKTON_DASHBOARD_PORT="$(yq_get '.tekton.dashboard.servicePort' '9097')"
@@ -217,7 +217,7 @@ export J2026_GHA_RUNNER_SCALE_SET_NAME="$(yq_get '.githubactions.runnerScaleSetN
 export J2026_GHA_CONFIG_URL="$(yq_get '.githubactions.githubConfigUrl' 'https://github.com/nubenetes')"
 export J2026_GHA_AUTH_MODE="$(yq_get '.githubactions.authMode' 'app')"
 export J2026_GHA_CONTAINER_MODE="$(yq_get '.githubactions.containerMode' 'dind')"
-export J2026_GHA_VERSION_ARC="$(yq_get '.githubactions.versions.arc' '0.12.1')"
+export J2026_GHA_VERSION_ARC="$(yq_get '.githubactions.versions.arc' '0.15.1')"
 export J2026_GHA_REGISTRY_SECRET="$(yq_get '.githubactions.registryCredentialsSecretName' 'arc-registry')"
 export J2026_GHA_APP_SECRET="$(yq_get '.githubactions.githubAppSecretName' 'arc-github-app')"
 # FEATURE FLAG: JENKINS2026_GITHUBACTIONS_SEED_RUNS overrides githubactions.seedRuns. When
@@ -234,8 +234,8 @@ export J2026_GHA_SEED_RUNS="${JENKINS2026_GITHUBACTIONS_SEED_RUNS:-$(yq_get '.gi
 export J2026_ARGOWF_NAMESPACE="$(yq_get '.argoworkflows.namespace' 'argo')"
 export J2026_ARGOWF_EVENTS_NAMESPACE="$(yq_get '.argoworkflows.eventsNamespace' 'argo-events')"
 export J2026_ARGOWF_RUN_NAMESPACE="$(yq_get '.argoworkflows.runNamespace' 'argo-ci')"
-export J2026_ARGOWF_VERSION_WORKFLOWS="$(yq_get '.argoworkflows.versions.workflows' 'v3.7.15')"
-export J2026_ARGOWF_VERSION_EVENTS="$(yq_get '.argoworkflows.versions.events' 'v1.9.4')"
+export J2026_ARGOWF_VERSION_WORKFLOWS="$(yq_get '.argoworkflows.versions.workflows' 'v4.1.7')"
+export J2026_ARGOWF_VERSION_EVENTS="$(yq_get '.argoworkflows.versions.events' 'v1.9.13')"
 export J2026_ARGOWF_SERVER_SERVICE="$(yq_get '.argoworkflows.server.serviceName' 'argo-server')"
 export J2026_ARGOWF_SERVER_PORT="$(yq_get '.argoworkflows.server.servicePort' '2746')"
 export J2026_ARGOWF_REGISTRY_SECRET="$(yq_get '.argoworkflows.registryCredentialsSecretName' 'argoworkflows-registry')"
@@ -804,10 +804,10 @@ export J2026_MICROSERVICES_DEVELOP_NAMESPACE="$(yq_get '.microservices.namespace
 
 export J2026_ARGOCD_NAMESPACE="$(yq_get '.argocd.namespace' 'argocd')"
 export J2026_ARGOCD_RELEASE="$(yq_get '.argocd.releaseName' 'argocd')"
-export J2026_ARGOCD_VERSION="$(yq_get '.argocd.version' 'v3.5.2')"
-export J2026_ARGOCD_VERSION_CONSTRAINT="$(yq_get '.argocd.version_constraint' '3.5.x')"
-# argo-cd Helm chart version pinned to the 3.5.x line (chart 10.8.x ships ArgoCD 3.5.x).
-export J2026_ARGOCD_CHART_VERSION="$(yq_get '.argocd.chartVersion' '10.8.4')"
+export J2026_ARGOCD_VERSION="$(yq_get '.argocd.version' 'v3.6.6')"
+export J2026_ARGOCD_VERSION_CONSTRAINT="$(yq_get '.argocd.version_constraint' '3.6.x')"
+# argo-cd Helm chart version pinned to the 3.6.x line (chart 10.20.x ships ArgoCD 3.6.x).
+export J2026_ARGOCD_CHART_VERSION="$(yq_get '.argocd.chartVersion' '10.20.9')"
 
 # Branch of the gitops-config repo that the develop tier's ArgoCD app tracks.
 # Used by 08.5-argocd.sh as the 'branch' of the develop ApplicationSet generator

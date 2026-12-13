@@ -1,6 +1,6 @@
 # Tekton Chains - supply-chain security: signs built images and generates SLSA
 # provenance attestations for TaskRuns/PipelineRuns. VENDORED (release.yaml) -
-# GitHub-only release. Source: https://github.com/tektoncd/chains/releases/download/v0.27.1/release.yaml
+# GitHub-only release. Source: https://github.com/tektoncd/chains/releases/download/v0.30.0/release.yaml
 #
 # The patch enables image signing (x509/cosign), in-toto SLSA provenance, OCI
 # storage (signatures pushed alongside the image in ghcr.io) and the public Rekor

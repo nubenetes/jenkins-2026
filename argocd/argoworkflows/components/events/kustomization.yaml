@@ -6,8 +6,8 @@
 # bucket, and a github.com URL is misclassified by kustomize as a git repo, so a
 # remote resource isn't viable. Vendoring is reliable (local file) and auditable.
 #
-# Source: https://github.com/argoproj/argo-events/releases/download/v1.9.4/install.yaml
-# (v1.9.4 = pinned). To bump: re-download install.yaml from the matching tag into
+# Source: https://github.com/argoproj/argo-events/releases/download/v1.9.13/install.yaml
+# (v1.9.13 = pinned). To bump: re-download install.yaml from the matching tag into
 # release.yaml and update config/config.yaml argoworkflows.versions.events.
 #
 # eventbus.yaml (the default native-NATS EventBus) is applied alongside the install

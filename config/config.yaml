@@ -190,12 +190,12 @@ tekton:
   # publishes these only as GitHub release assets, not on the GCS bucket - keep
   # these in sync with those files when bumping.
   versions:
-    pipelines: v1.13.1   # latest
-    triggers: v0.36.0    # latest
-    dashboard: v0.69.0   # latest
-    pruner: v0.4.0       # GC of completed runs (parity with Jenkins buildDiscarder)
-    chains: v0.27.1      # supply-chain signing + SLSA provenance (DevSecOps)
-    pac: v0.48.0         # Pipelines-as-Code: Git-driven CI on the nubenetes forks (webhook mode)
+    pipelines: v1.19.0   # latest
+    triggers: v0.37.5    # latest
+    dashboard: v0.75.0   # latest
+    pruner: v0.4.4       # GC of completed runs (parity with Jenkins buildDiscarder)
+    chains: v0.30.0      # supply-chain signing + SLSA provenance (DevSecOps)
+    pac: v0.55.0         # Pipelines-as-Code: Git-driven CI on the nubenetes forks (webhook mode)
   # Dashboard Service (created by the dashboard release-full.yaml).
   dashboard:
     # release-full.yaml = read-write mode (lets you start/cancel runs from the UI).
@@ -241,7 +241,7 @@ githubactions:
   # on Day1 (parity with tekton.seedRuns). Override: JENKINS2026_GITHUBACTIONS_SEED_RUNS.
   seedRuns: true
   versions:
-    arc: "0.12.1"                              # gha-runner-scale-set-controller + gha-runner-scale-set (must match); see docs/602
+    arc: "0.15.1"                              # gha-runner-scale-set-controller + gha-runner-scale-set (must match); see docs/602
   # In-cluster Secrets (provisioned by 01-namespaces.sh into runnerNamespace):
   #   - arc-github-app   ARC GitHub App creds (app_id/installation_id/private_key)  [app mode]
   #   - arc-registry     ghcr.io push/pull dockerconfigjson (runner imagePullSecret)
@@ -275,8 +275,8 @@ argoworkflows:
   # Pinned component versions. The EFFECTIVE manifests are VENDORED at
   # argocd/argoworkflows/components/*/ (release.yaml) - keep in sync when bumping; docs/602.
   versions:
-    workflows: v3.7.16   # argo-workflows install.yaml (controller + server)
-    events: v1.9.4       # argo-events install.yaml (unified controller-manager) + EventBus
+    workflows: v4.1.7    # argo-workflows install.yaml (with v4.1.7 official minimal CRDs for <1.5 MB GKE etcd compatibility)
+    events: v1.9.13      # argo-events install.yaml (unified controller-manager) + EventBus
   server:
     serviceName: argo-server     # the argo-server Service the Gateway/IAP HTTPRoute targets
     servicePort: 2746
@@ -592,17 +592,17 @@ backstage:
 argocd:
   namespace: argocd
   releaseName: argocd
-  # ArgoCD tracks the latest STABLE 3.5.x line (v3.5.2 GA / chart 10.8.4). resolve_argocd_version
-  # (08.5-argocd.sh) with constraint "3.5.x" resolves the IMAGE to the newest 3.5.x GA — it only
-  # falls back to an rc when NO GA matches, which never happens now that 3.5 is GA.
-  # The argocd-version-patch-watcher CronJob live-upgrades the IMAGE to new 3.5.x patches daily.
+  # ArgoCD tracks the latest STABLE 3.6.x line (v3.6.6 GA / chart 10.20.9). resolve_argocd_version
+  # (08.5-argocd.sh) with constraint "3.6.x" resolves the IMAGE to the newest 3.6.x GA — it only
+  # falls back to an rc when NO GA matches, which never happens now that 3.6 is GA.
+  # The argocd-version-patch-watcher CronJob live-upgrades the IMAGE to new 3.6.x patches daily.
   # `version` is the offline fallback if the GitHub Releases API is unreachable.
   # See docs/602-VERSION_PINNING.md.
-  version: "v3.5.2"
-  version_constraint: "3.5.x"
-  # Helm chart (argoproj/argo-helm `argo-cd`) pinned to the 10.x line: chart 10.8.4 ships
-  # ArgoCD v3.5.2. Pinned so the chart's bundled CRDs/RBAC/templates match the pinned 3.5.x binary.
-  chartVersion: "10.8.4"
+  version: "v3.6.6"
+  version_constraint: "3.6.x"
+  # Helm chart (argoproj/argo-helm `argo-cd`) pinned to the 10.x line: chart 10.20.9 ships
+  # ArgoCD v3.6.6. Pinned so the chart's bundled CRDs/RBAC/templates match the pinned 3.6.x binary.
+  chartVersion: "10.20.9"
 
 # -----------------------------------------------------------------------------
 # pgAdmin (Postgres database administration UI)
