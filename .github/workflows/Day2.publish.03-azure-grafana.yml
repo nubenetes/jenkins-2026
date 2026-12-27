@@ -70,7 +70,7 @@ jobs:
       # kubectl; the GCS record decouples it. Falls back to the manual ci_engine
       # input if the record is absent.
       - name: Authenticate to GCP
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           project_id: ${{ secrets.GCP_PROJECT_ID }}
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
@@ -113,7 +113,7 @@ jobs:
       # client id resolved from state above (drift-proof); falls back to the secret.
       - name: Azure login
         if: ${{ env.AZURE_PUBLISH_CLIENT_ID != '' }}
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ env.AZURE_PUBLISH_CLIENT_ID_RESOLVED || secrets.AZURE_PUBLISH_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
